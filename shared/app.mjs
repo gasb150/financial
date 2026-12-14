@@ -1,3 +1,4 @@
+import {normalizePublicConfig,browserConfigFromEnvironment} from './configuration.mjs';
 import {connectSupabase} from './repository.mjs';
 import {demoRepository} from './demo.mjs';
 import {amount,isoDate,remaining,balances,summary,forecast,legacyPreview} from './domain.mjs';
@@ -137,8 +138,16 @@ $('#navigation').onclick=event=>{const b=event.target.closest('[data-view]');if(
 $('#month').onchange=()=>{if($('#month').value)render();};$('#space-select').onchange=()=>run(()=>selectSpace($('#space-select').value));$('#new-space').onclick=()=>run(openSpace);$('#quick-add').onclick=()=>run(openRecord);
 async function logout(){unwatch();authSubscription?.unsubscribe();authSubscription=null;epoch++;clearTimeout(refreshTimer);if(repo&&!repo.demo&&user){const current=repo;user=null;await current.logout().catch(()=>notify('Sesión local cerrada. El cierre remoto no pudo confirmarse.'));}user=null;space=null;spaces=[];members=[];data={accounts:[],movements:[],obligations:[],activity:[]};repo=null;if($('#modal').open)$('#modal').close();$('#content').replaceChildren();$('#welcome').hidden=false;$('#workspace').hidden=true;$('#logout').hidden=true;status('Sin sesión');notify('Sesión cerrada.');}
 $('#logout').onclick=()=>run(logout);
-function getConfig(){try{return window.FINANCIAL_SHARED_CONFIG?.url?window.FINANCIAL_SHARED_CONFIG:JSON.parse(localStorage.getItem(configKey)||'null');}catch{return null;}}
-$('#config-form').onsubmit=event=>{event.preventDefault();run(async()=>{const f=new FormData(event.target),config={url:String(f.get('url')).replace(/\/$/,''),publishableKey:String(f.get('key')).trim()};if(!/^https:\/\/[^/]+\.supabase\.co$/.test(config.url))throw new Error('Usa https://TU_PROYECTO.supabase.co');if(config.publishableKey.startsWith('sb_secret_'))throw new Error('Esta es una clave secreta. Usa la publishable o anon.');if(config.publishableKey.split('.').length===3){try{const payload=JSON.parse(atob(config.publishableKey.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')throw new Error('No se permite service_role');}catch(error){throw new Error(error.message==='No se permite service_role'?'No uses service_role; rota esa clave si fue expuesta.':'La clave no es un JWT válido.');}}localStorage.setItem(configKey,JSON.stringify(config));notify('Configuración pública guardada. Ya puedes entrar con Google.');});};
+function configForThisEnvironment(value){
+ const config=normalizePublicConfig(value);
+ return window.FINANCIAL_SHARED_TARGET?browserConfigFromEnvironment({SUPABASE_TARGET:window.FINANCIAL_SHARED_TARGET,SUPABASE_URL:config.url,SUPABASE_PUBLISHABLE_KEY:config.publishableKey}):config;
+}
+function getConfig(){try{const candidate=window.FINANCIAL_SHARED_CONFIG?.url?window.FINANCIAL_SHARED_CONFIG:JSON.parse(localStorage.getItem(configKey)||'null');const config=configForThisEnvironment(candidate);return config.url?config:null;}catch{return null;}}
+$('#config-form').onsubmit=event=>{event.preventDefault();run(async()=>{
+ const f=new FormData(event.target),config=configForThisEnvironment({url:f.get('url'),publishableKey:f.get('key')});
+ localStorage.setItem(configKey,JSON.stringify(config));
+ notify('Configuración pública guardada. Ya puedes entrar con Google.');
+});};
 $('#login').onclick=()=>run(async()=>{const config=getConfig();if(!config)throw new Error('Configura Supabase en la sección inferior o explora la demostración.');const remote=await connectSupabase(config);await remote.login();});
 $('#demo').onclick=()=>run(async()=>{await start(demoRepository());if(!spaces.length){const id=await repo.createSpace('Nuestro hogar · demo','shared');await repo.command(id,{action:'account',name:'Cuenta del hogar',opening:2500000,date:today()});const snap=await repo.snapshot(id);await repo.command(id,{action:'record',title:'Mercado de la semana',kind:'expense',amount:185000,account:snap.accounts[0].id,date:today(),category:'Mercado'});await repo.command(id,{action:'obligation',title:'Servicios del hogar',kind:'expense',amount:280000,date:today(),category:'Servicios'});await repo.command(id,{action:'obligation',title:'Próximo ingreso',kind:'income',amount:1800000,date:today(),category:'Ingreso'});spaces=await repo.spaces();await selectSpace(id);}notify('Estás en la demostración. Estos datos no son tus finanzas reales.');});
 window.addEventListener('online',()=>{status('Reconectando…');scheduleRefresh();});window.addEventListener('offline',()=>status(repo?.demo?'Demo local':'Sin conexión · sin guardar cambios nuevos'));
