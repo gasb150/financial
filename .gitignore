@@ -4,3 +4,6 @@ app.seed.local\ copy.js
 app.seed.local.copy.js
 node_modules/
 .env
+shared/config.local.js
+playwright-report/
+test-results/
