@@ -13,7 +13,7 @@ export async function connectSupabase(config) {
     async createSpace(name, kind) { return checked(await client.rpc('create_space',{space_name:name,space_kind:kind})); },
     async members(id) { return checked(await client.from('memberships').select('*').eq('space_id',id)); },
     async snapshot(id) {
-      const entries = await Promise.all(['accounts','movements','obligations'].map(async table=>{
+      const entries = await Promise.all(['accounts','movements','obligations','activity'].map(async table=>{
         let all=[], from=0;
         while(true){
           const rows=checked(await client.from(table).select('*').eq('space_id',id).order('id').range(from,from+499));
@@ -21,9 +21,20 @@ export async function connectSupabase(config) {
         }
         return [table,all];
       }));
-      return {...Object.fromEntries(entries),activity:[]};
+      return Object.fromEntries(entries);
     },
     async command(id,command,operationId=crypto.randomUUID()) {return checked(await client.rpc('apply_command',{sid:id,operation_id:operationId,command}));},
+    async invite(id,email,role){return checked(await client.rpc('create_invitation',{sid:id,recipient:email,invited_role:role}));},
+    async accept(token){return checked(await client.rpc('accept_invitation',{invite_token:token}));},
+    async invitations(id){return checked(await client.rpc('list_invitations',{sid:id}));},
+    async revokeInvitation(id,invitationId){checked(await client.rpc('revoke_invitation',{sid:id,invitation_id:invitationId}));},
+    async setMember(id,userId,role){checked(await client.rpc('set_member',{sid:id,member_id:userId,member_role:role}));},
+    watch(id,onChange,onStatus=()=>{}) {
+      const channel=client.channel(`space:${id}:${crypto.randomUUID()}`);
+      for(const table of ['accounts','movements','obligations','activity','memberships']) channel.on('postgres_changes',{event:'*',schema:'public',table,filter:`space_id=eq.${id}`},onChange);
+      channel.subscribe(status=>{onStatus(status);if(status==='SUBSCRIBED')onChange();});
+      return ()=>{client.removeChannel(channel);};
+    },
     checked
   };
 }
