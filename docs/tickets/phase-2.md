@@ -1,16 +1,18 @@
 # Fase 2: Cuentas, movimientos y migración
 
-Estado: pendiente de verificación.
+Estado: implementado localmente; validación remota pendiente.
 Dependencia: fase 1
 
 ## Alcance
 
-- [ ] Cuentas con saldo inicial
-- [ ] Ingresos, gastos y transferencias atómicas
-- [ ] Obligaciones y pagos parciales
-- [ ] Importación antigua con preview y deduplicación
-- [ ] Resumen previsto/real y exportación
+- [x] Cuentas con saldo inicial
+- [x] Ingresos, gastos y transferencias atómicas
+- [x] Obligaciones y pagos parciales
+- [x] Importación antigua con preview y deduplicación
+- [x] Resumen previsto/real y exportación
 
 ## Criterio de aceptación
 
 Conexión Supabase: validar en proyecto configurado con dos usuarios y un tercero ajeno. La demo no demuestra seguridad remota.
+
+- [ ] Ejecutar validación en Supabase con dos miembros y un tercero excluido.

@@ -9,7 +9,7 @@ export function isoDate(value) {
 }
 export function remaining(o) {return o.legacy_paid?0:Math.max(0,o.amount-o.paid);}
 export function balances(accounts,movements,until='9999-12-31') {
- return accounts.map(a=>({...a,balance:Number(a.opening)+movements.filter(m=>m.movement_date<=until).reduce((s,m)=>{
+ return accounts.map(a=>({...a,balance:(a.opening_date && a.opening_date>until?0:Number(a.opening))+movements.filter(m=>m.movement_date<=until).reduce((s,m)=>{
    if(m.account_id===a.id) s+=m.kind==='income'?Number(m.amount):-Number(m.amount);
    if(m.to_account_id===a.id) s+=Number(m.amount);
    return s;
@@ -25,15 +25,18 @@ export function summary(data,month) {
 export function forecast(data,month,parts) {
  const year=Number(month.slice(0,4)), mon=Number(month.slice(5,7));
  const end=new Date(Date.UTC(year,mon,0)).getUTCDate();
- let carry=balances(data.accounts,data.movements,`${month}-01`).reduce((s,a)=>s+a.balance,0);
+ const before=new Date(Date.UTC(year,mon-1,0)).toISOString().slice(0,10);
+ let carry=balances(data.accounts,data.movements,before).reduce((s,a)=>s+a.balance,0);
  // Planned cash flow is illustrative: do not add already received/paid commitments again.
  return parts.map(([start,last,label])=>{
    last=Math.min(last,end);
    const day=d=>Number(d.slice(8,10));
    const entries=data.obligations.filter(o=>o.due_date.startsWith(month)&&day(o.due_date)>=start&&day(o.due_date)<=last);
-   const income=entries.filter(o=>o.kind==='income').reduce((s,o)=>s+remaining(o),0);
-   const expense=entries.filter(o=>o.kind==='expense').reduce((s,o)=>s+remaining(o),0);
-   const opening=carry; carry+=income-expense;
+   const actual=data.movements.filter(m=>m.movement_date.startsWith(month)&&day(m.movement_date)>=start&&day(m.movement_date)<=last);
+   const accountOpenings=data.accounts.filter(a=>a.opening_date?.startsWith(month)&&day(a.opening_date)>=start&&day(a.opening_date)<=last).reduce((s,a)=>s+Number(a.opening),0);
+   const income=actual.filter(m=>m.kind==='income').reduce((s,m)=>s+Number(m.amount),0)+entries.filter(o=>o.kind==='income').reduce((s,o)=>s+remaining(o),0);
+   const expense=actual.filter(m=>m.kind==='expense').reduce((s,m)=>s+Number(m.amount),0)+entries.filter(o=>o.kind==='expense').reduce((s,o)=>s+remaining(o),0);
+   const opening=carry+accountOpenings; carry=opening+income-expense;
    return {label,start,last,income,expense,opening,closing:carry};
  });
 }
