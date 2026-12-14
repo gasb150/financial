@@ -1,3 +1,24 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial · Espacios</title><link rel="stylesheet" href="shared/styles.css"></head>
-<body><a href="#main" class="skip">Saltar al contenido</a><header><a href="index.html">Financial</a><span>Finanzas personales y en pareja</span></header><main id="main"><h1>Tu dinero, con una vista compartida</h1><p>Cada persona entra con su cuenta. Tú eliges qué espacio compartir.</p><p id="message" role="status" aria-live="polite"></p><button id="login">Entrar con Google</button><button id="logout" hidden>Cerrar sesión</button><form id="space-form" hidden><label>Nombre del espacio<input name="name" required maxlength="100"></label><label>Tipo<select name="kind"><option value="personal">Personal</option><option value="shared">Compartido</option></select></label><button>Crear espacio</button></form><section id="spaces"></section><p><a href="finanzas_tavo_app.html">Abrir versión anterior</a></p></main><script src="shared/config.local.js"></script><script type="module" src="shared/app.mjs"></script></body></html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183b36"><title>Financial · Juntos</title><link rel="manifest" href="shared/manifest.webmanifest"><link rel="icon" href="assets/icons/icon-192.svg"><link rel="stylesheet" href="shared/styles.css"></head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar"><a class="brand" href="shared.html"><span class="brand-icon">F</span> financial<span class="brand-note">un plan en común</span></a><div class="header-actions"><span id="connection" role="status">Sin sesión</span><button id="logout" class="secondary" hidden>Salir</button></div></header>
+<div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+<main id="main" tabindex="-1">
+<section id="welcome" class="welcome">
+ <div><p class="eyebrow">FINANZAS PERSONALES Y EN PAREJA</p><h1>Lo tuyo.<br>Lo nuestro.<br>Un poco más claro.</h1><p class="lead">Un lugar para organizar lo que entra, lo que sale y los planes que construyen juntos.</p><div class="hero-actions"><button id="login">Entrar con Google <span aria-hidden="true">↗</span></button><button id="demo" class="secondary">Explorar demostración</button></div><p class="muted">Cada persona tiene su cuenta. Cada espacio comparte solo lo que decidan incluir.</p></div>
+ <aside class="hero-card"><p class="eyebrow">UN HOGAR, UN MISMO PLAN</p><div class="hero-circles" aria-hidden="true"><span>Tú</span><span>+</span><span>Pareja</span></div><h2>Menos cuentas pendientes.<br>Más planes juntos.</h2><p>Consulten sus cuentas, registren gastos y vean qué viene después.</p><div class="feature-row"><span>Personal</span><span>Compartido</span><span>En pesos</span></div></aside>
+ <details class="setup"><summary>Conectar mi proyecto de Supabase</summary><p>Para probar con dos personas, crea un proyecto siguiendo <a href="docs/SUPABASE_SETUP.md">la guía de configuración</a>. La demo funciona sin él.</p><form id="config-form"><label for="project-url">URL del proyecto</label><input id="project-url" name="url" type="url" placeholder="https://tu-proyecto.supabase.co" required><label for="project-key">Clave pública publishable o anon</label><input id="project-key" name="key" required autocomplete="off"><p class="muted">Usa únicamente la clave pública. Nunca la contraseña, secret ni service_role.</p><button>Guardar configuración pública</button></form></details>
+</section>
+<section id="workspace" hidden>
+ <div id="demo-banner" class="demo-banner" hidden>Demostración local · Los cambios se guardan solo en este navegador. No es una sesión compartida.</div>
+ <div class="workspace-heading"><div><p class="eyebrow" id="space-kind">TU ESPACIO</p><h1 id="space-name">Vamos a empezar</h1><p class="muted" id="space-subtitle"></p></div><div class="workspace-controls"><label for="space-select">Espacio<select id="space-select"></select></label><label for="month">Periodo<input id="month" type="month" required></label><button id="new-space" class="secondary">Nuevo espacio</button><button id="quick-add">+ Movimiento</button></div></div>
+ <nav aria-label="Vistas financieras" id="navigation"><button data-view="summary" aria-current="page">Resumen</button><button data-view="weeks">Semanas</button><button data-view="fortnights">Quincenas</button><button data-view="obligations">Obligaciones</button><button data-view="income">Ingresos</button><button data-view="settings">Configuración</button></nav>
+ <div id="content"></div>
+</section>
+</main>
+<footer>Financial · Decisiones más claras, juntos. <a href="finanzas_tavo_app.html">Versión anterior</a></footer>
+<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-top"><h2 id="modal-title"></h2><button id="close-modal" class="icon-button" aria-label="Cerrar formulario">✕</button></div><form id="modal-form"></form><p id="modal-error" role="alert" class="form-error" hidden></p></dialog>
+<script src="shared/config.js"></script><script type="module" src="shared/app.mjs"></script>
+</body></html>

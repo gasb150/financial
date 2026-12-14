@@ -1,15 +1,15 @@
 # Fase 0: Guardado confiable y base del stack
 
-Estado: pendiente de verificación.
+Estado: implementado y verificado localmente.
 Dependencia: main
 
 ## Alcance
 
-- [ ] Proteger JSON de arranque y recuperar IndexedDB
-- [ ] Esperar confirmación de transacciones IndexedDB
-- [ ] Separar navegación de escrituras
-- [ ] Corregir inyección de reloj en pruebas
-- [ ] Documentar ejecución y rollback
+- [x] Proteger JSON de arranque y recuperar IndexedDB
+- [x] Esperar confirmación de transacciones IndexedDB
+- [x] Separar navegación de escrituras
+- [x] Corregir inyección de reloj en pruebas
+- [x] Documentar ejecución y rollback
 
 ## Criterio de aceptación
 

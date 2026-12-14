@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'finanzas-cache-v12';
+const CACHE_VERSION = 'finanzas-cache-v13';
 const STABLE_TABLER_CSS = 'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/tabler-icons.min.css';
 const CORE_ASSETS = [
   './',
@@ -70,6 +70,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(req.url);
+  // Shared screens always load current code; offline writes are a later phase.
+  if (url.pathname.endsWith('/shared.html') || url.pathname.includes('/shared/')) return;
   const isSameOrigin = url.origin === self.location.origin;
   if (!isSameOrigin) return;
 
