@@ -285,7 +285,16 @@ const APP_SCHEMA_MIGRATORS = {
   }
 };
 
-let appData = aplicarMigracionesSchema(JSON.parse(localStorage.getItem(STORAGE_KEY)) || datosDefault);
+function readInitialData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : clonarJSONSeguro(datosDefault);
+  } catch (error) {
+    console.error('[Financial] Initial local data unavailable; attempting IndexedDB recovery.', error);
+    return clonarJSONSeguro(datosDefault);
+  }
+}
+let appData = aplicarMigracionesSchema(readInitialData());
 let idbReady = false;
 let idbPromise = null;
 

@@ -56,7 +56,7 @@
     semanaSeleccionadaIndex = 0;
     diaSeleccionadoActivo = null;
     limpiarFiltroFechaDeudas(true);
-    initApp();
+    initApp({ skipPersist: true, skipDataNormalization: true });
   }
 
   function updateMonthSelectors() {
