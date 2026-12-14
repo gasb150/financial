@@ -34,12 +34,12 @@ No pegar tokens, claves secretas ni contraseñas en el chat. Una vez confirmado 
 Abrir Docker Desktop y esperar que el motor funcione. Desde la rama preparada:
 
 ```bash
-npx supabase start
+npm run supabase:start:native
 npm run supabase:env
 npm start
 ```
 
-`supabase:env` consulta status como JSON, copia solamente API_URL y la clave pública/anon a `.env.supabase.local` e ignora el resto de credenciales. No imprime la salida completa. `npm start` carga `.env.local` y después los valores públicos locales generados. Abrir http://localhost:8000/shared.html. Node >=22.9 requerido (este equipo tiene Node 24).
+`supabase:start:native` usa el runtime experimental nativo de la CLI para macOS Apple Silicon; se eligió porque la imagen Docker de PostgREST requerida por la CLI 3.6.0 no está publicada. Mantiene PostgreSQL 17 y genera `supabase/supabase.lock` para fijar las versiones locales. `supabase:env` consulta status como JSON, copia solamente API_URL y la clave pública/anon a `.env.supabase.local` e ignora el resto de credenciales. No imprime la salida completa. `npm start` carga `.env.local` y después los valores públicos locales generados. Abrir http://localhost:8000/shared.html. Node >=22.9 requerido (este equipo tiene Node 24).
 
 Si no existe `.env.local`, copiar `.env.local.example` a `.env.local` sin sobrescribir un archivo existente. La preparación realizada en la copia creó un archivo de valores vacíos; los archivos ignorados no se transfieren con Git. Nunca leer el archivo existente desde el asistente. Los archivos generados/env están ignorados y el servidor impide servirlos como archivos estáticos.
 

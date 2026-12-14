@@ -13,6 +13,7 @@
     "start": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.supabase.local scripts/serve.mjs",
     "publish:stack": "node scripts/publish-stack.mjs",
     "supabase:setup": "node scripts/setup-supabase.mjs",
+    "supabase:start:native": "SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 supabase stack start --runtime native --eager",
     "supabase:env": "node scripts/local-supabase-env.mjs"
   },
   "devDependencies": {
