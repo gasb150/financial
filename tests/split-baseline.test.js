@@ -377,7 +377,7 @@ test('asegurarMesesAnioActualEnLineaTiempo incluye todos los meses del año actu
     appData: { lineaTiempoGuardada: [] },
     Date: class extends Date {
       constructor(...args) {
-        return args.length ? super(...args) : new global.Date('2026-06-06T12:00:00.000Z');
+        super(...(args.length ? args : ['2026-06-06T12:00:00.000Z']));
       }
     }
   });
@@ -409,7 +409,7 @@ test('obtenerMesKeyActualInicial usa el mes del sistema como mes activo inicial'
     ],
     Date: class extends Date {
       constructor(...args) {
-        return args.length ? super(...args) : new global.Date('2026-06-06T12:00:00.000Z');
+        super(...(args.length ? args : ['2026-06-06T12:00:00.000Z']));
       }
     }
   });

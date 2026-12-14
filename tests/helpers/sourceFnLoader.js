@@ -63,7 +63,6 @@ function extractFunctionFromSource(source, functionName) {
 function loadFunctionsFromFile(filePath, functionNames, sandbox = {}) {
   const source = fs.readFileSync(filePath, 'utf8');
   const ctx = {
-    ...sandbox,
     console,
     Number,
     Math,
@@ -75,7 +74,8 @@ function loadFunctionsFromFile(filePath, functionNames, sandbox = {}) {
     Date,
     Set,
     Array,
-    Object
+    Object,
+    ...sandbox
   };
 
   for (const fnName of functionNames) {

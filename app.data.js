@@ -289,9 +289,18 @@
       let tx = db.transaction(IDB_STORE, 'readwrite');
       let store = tx.objectStore(IDB_STORE);
       let req = store.put(value, key);
-      req.onsuccess = () => resolve(true);
+      tx.oncomplete = () => resolve(true);
+      tx.onabort = () => reject(tx.error || new Error('Transacción IndexedDB cancelada'));
+      tx.onerror = () => reject(tx.error || new Error('Error de transacción IndexedDB'));
       req.onerror = () => reject(req.error || new Error('Error escritura indexedDB'));
     });
+  }
+
+  function chooseMostRecentData(localData, indexedData) {
+    if(!validatePrimaryData(localData)) return indexedData;
+    const localRevision = Number(localData.persistenceRevision) || 0;
+    const indexedRevision = Number(indexedData.persistenceRevision) || 0;
+    return localRevision > indexedRevision ? localData : indexedData;
   }
 
   async function hydrateDataFromIndexedDB() {
@@ -301,7 +310,7 @@
         let parsed = JSON.parse(raw);
         let migrada = aplicarMigracionesSchema(parsed);
         if(validatePrimaryData(migrada)) {
-          appData = migrada;
+          appData = chooseMostRecentData(appData, migrada);
         } else {
           let recuperada = sanitizePrimaryData(migrada, { strict: false });
           if(recuperada) {
@@ -329,6 +338,7 @@
   }
 
   function persistPrimaryDataWithFallback() {
+    appData.persistenceRevision = Math.max(Date.now(), (Number(appData.persistenceRevision) || 0) + 1);
     let serializada = JSON.stringify(appData);
     if(idbReady) {
       idbSetRaw(STORAGE_KEY, serializada).catch((error) => {
