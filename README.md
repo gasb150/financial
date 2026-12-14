@@ -30,3 +30,7 @@ Para bajar: detener servidor con Ctrl+C, `git switch stack/phase-3-collaboration
 Cambiar de rama revierte código, **no** los datos remotos. Antes de probar migraciones, exportar y usar un proyecto Supabase de pruebas. Para recorrer el stack hacia atrás usar un proyecto nuevo por nivel, aplicar solo las migraciones de esa rama y no intentar revertir SQL sobre datos reales. Mantener el mismo puerto conserva la demo; otro puerto crea un origen independiente.
 
 Con GitHub reparado: `npm run publish:stack`. Subirá cinco ramas y abrirá cinco PR draft apilados, además de los tickets. Revisar y fusionar desde fase 0 hacia fase 4; si se usa squash merge, rebasar las ramas posteriores antes de continuar. El script no hace merges.
+
+## Conexión local a Supabase
+
+La rama `stack/phase-4-supabase-local` prepara entorno y localhost. Consultar [pasos y estado de conexión](docs/SUPABASE_LOCAL_CONNECTION.md). Las instalaciones y el arranque requieren acceso al registro npm y un motor Docker activo. No se ha modificado el proyecto alojado.

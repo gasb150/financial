@@ -1,0 +1,4 @@
+# Project-scoped endpoint, for Codex MCP settings if the plugin cannot be installed.
+# Add this through your MCP settings; this reference file does not activate a server.
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp?project_ref=tihyjpvsojcaemdiqhcs"

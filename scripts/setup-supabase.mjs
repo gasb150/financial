@@ -1,0 +1,21 @@
+import {spawnSync} from 'node:child_process';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const run=(command,args)=>{const r=spawnSync(command,args,{cwd:root,stdio:'inherit'});if(r.error||r.status!==0)throw new Error(`${command} no terminó correctamente. No se ejecutarán los siguientes pasos.`);};
+run('npm',['install','supabase','--save-dev']);
+const cli=path.join(root,'node_modules','.bin',process.platform==='win32'?'supabase.cmd':'supabase');
+if(!existsSync(path.join(root,'supabase/config.toml'))&&!existsSync(path.join(root,'supabase/config.jsonc')))run(cli,['init']);
+if(!existsSync(path.join(root,'supabase/config.toml'))&&existsSync(path.join(root,'supabase/config.jsonc')))run(cli,['config','convert','--to','toml']);
+// Read CLI config only. Environment files are never opened by this setup script.
+const target=path.join(root,'supabase/config.toml');
+let config=readFileSync(target,'utf8');
+config=config.replace(/(\[auth\][\s\S]*?site_url\s*=\s*)"[^"]*"/, '$1"http://localhost:8000/shared.html"');
+config=config.replace(/(\[auth\][\s\S]*?additional_redirect_urls\s*=\s*)\[[^\]]*\]/,'$1["http://localhost:8000/shared.html", "http://127.0.0.1:8000/shared.html"]');
+if(!config.includes('[auth.external.google]'))config+='\n[auth.external.google]\nenabled = false\nclient_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"\nsecret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"\n';
+writeFileSync(target,config);
+run('npx',['--yes','plugins','add','supabase-community/supabase-plugin','--yes']);
+console.log('\nPreparación local completada. Si el plugin lo solicita, reinicia Codex. La primera llamada MCP abrirá un inicio de sesión de Supabase en el navegador.');
+console.log('En tu propia terminal: npx supabase login');
+console.log('Después avisa al asistente para vincular el proyecto tihyjpvsojcaemdiqhcs. No se vinculó ni modificó ningún proyecto remoto.');
