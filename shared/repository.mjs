@@ -12,6 +12,18 @@ export async function connectSupabase(config) {
     async spaces() { return checked(await client.from('spaces').select('*').order('created_at')); },
     async createSpace(name, kind) { return checked(await client.rpc('create_space',{space_name:name,space_kind:kind})); },
     async members(id) { return checked(await client.from('memberships').select('*').eq('space_id',id)); },
+    async snapshot(id) {
+      const entries = await Promise.all(['accounts','movements','obligations'].map(async table=>{
+        let all=[], from=0;
+        while(true){
+          const rows=checked(await client.from(table).select('*').eq('space_id',id).order('id').range(from,from+499));
+          all.push(...rows); if(rows.length<500)break; from+=500;
+        }
+        return [table,all];
+      }));
+      return {...Object.fromEntries(entries),activity:[]};
+    },
+    async command(id,command,operationId=crypto.randomUUID()) {return checked(await client.rpc('apply_command',{sid:id,operation_id:operationId,command}));},
     checked
   };
 }
