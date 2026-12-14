@@ -8,7 +8,9 @@ export async function connectSupabase(config) {
   return {
     client,
     async session() { return checked(await client.auth.getSession()).session; },
-    async login() { checked(await client.auth.signInWithOAuth({provider:'google', options:{redirectTo:new URL('shared.html',location.href).href}})); },
+    async loginWithGoogle() { checked(await client.auth.signInWithOAuth({provider:'google', options:{redirectTo:new URL('shared.html',location.href).href}})); },
+    async loginWithPassword(email,password) { return checked(await client.auth.signInWithPassword({email,password})); },
+    async signUpWithPassword(email,password) { return checked(await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('shared.html',location.href).href}})); },
     async logout() { checked(await client.auth.signOut()); },
     async spaces() { return checked(await client.from('spaces').select('*').order('created_at')); },
     async createSpace(name, kind) { return checked(await client.rpc('create_space',{space_name:name,space_kind:kind})); },

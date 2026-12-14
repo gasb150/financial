@@ -45,7 +45,11 @@ Si no existe `.env.local`, copiar `.env.local.example` a `.env.local` sin sobres
 
 La configuración se entrega por `/shared/config.js`, pero solo con URL, clave pública y entorno. El modo local rechaza URLs alojadas, incluso si hay una configuración antigua en localStorage. El modo alojado requiere `SUPABASE_TARGET=hosted` y sus valores públicos; `.env.hosted.example` es solo una referencia, no activa el proyecto remoto.
 
-## Google Auth local
+## Auth local: Google o email/contraseña
+
+La app ofrece ambos métodos. Email/contraseña está activado en la configuración local y no necesita credenciales externas. En proyectos Supabase alojados, la confirmación de email está activada normalmente: configurar la URL de retorno publicada antes de probar registros.
+
+Google es opcional y requiere una configuración adicional:
 
 El backend local necesita su propia configuración OAuth. En Google Cloud crear o configurar un cliente Web: https://console.cloud.google.com/auth/clients. Añadir como redirect autorizado `http://127.0.0.1:54321/auth/v1/callback` (usar la URL exacta de Auth local si cambia el puerto/hostname).
 
